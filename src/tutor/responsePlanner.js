@@ -4,8 +4,10 @@ import {
   routeResponseLanguage
 } from "./languageRouter.js";
 import { pickChapter } from "./chapterPicker.js";
+import { buildTutorPrompt } from "./promptBuilder.js";
+import { generateTutorReply, isLlmConfigured } from "./llmClient.js";
 
-export function planTutorTurn({ input, curriculum, state = {} }) {
+export async function planTutorTurn({ input, curriculum, state = {}, history = [] }) {
   const language = classifyLanguage(input);
   const fallback = assessEnglishFallbackUrgency(input, {
     language: language.language,
@@ -19,15 +21,23 @@ export function planTutorTurn({ input, curriculum, state = {} }) {
     learnerLevel: state.learnerLevel ?? "beginner"
   });
 
-  const response = buildResponse({
+  const signals = {
     input,
-    chapter,
+    spokenLanguage: language.language,
     responseMode,
-    fallbackUrgency: fallback.urgency
+    englishFallbackUrgency: fallback.urgency,
+    englishFallbackReason: fallback.reason
+  };
+
+  const { response, source } = await produceReply({
+    signals,
+    chapter,
+    state: { ...state, history }
   });
 
   return {
     response,
+    responseSource: source,
     responseMode,
     spokenLanguage: language.language,
     spokenLanguageConfidence: language.confidence,
@@ -48,7 +58,29 @@ export function planTutorTurn({ input, curriculum, state = {} }) {
   };
 }
 
-function buildResponse({ input, chapter, responseMode, fallbackUrgency }) {
+async function produceReply({ signals, chapter, state }) {
+  if (isLlmConfigured()) {
+    try {
+      const { system, messages } = buildTutorPrompt({ chapter, signals, state });
+      const response = await generateTutorReply({ system, messages });
+      return { response, source: "llm" };
+    } catch (error) {
+      console.error(`[tutor] LLM reply failed, using template fallback: ${error.message}`);
+    }
+  }
+
+  return {
+    response: buildTemplateResponse({
+      input: signals.input,
+      chapter,
+      responseMode: signals.responseMode,
+      fallbackUrgency: signals.englishFallbackUrgency
+    }),
+    source: "template"
+  };
+}
+
+function buildTemplateResponse({ input, chapter, responseMode, fallbackUrgency }) {
   const phrase = chapter.corePhrases[0] ?? "Je peux essayer.";
   const prompt = chapter.practicePrompts[0] ?? "Repete apres moi.";
 
@@ -89,4 +121,3 @@ function firstChunk(phrase) {
 function looksLikeQuestion(input) {
   return input.includes("?") || /^(how|what|where|why|can|do|does|comment|ou|pourquoi)\b/i.test(input.trim());
 }
-

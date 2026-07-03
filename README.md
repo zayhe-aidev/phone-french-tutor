@@ -32,6 +32,10 @@ Run the backend:
 npm run server
 ```
 
+Tutor replies run on a deterministic template engine out of the box. To switch on
+natural LLM replies, set `OPENAI_API_KEY` (see `.env.example`) — no code change
+needed. If the LLM call fails mid-call, it falls back to templates automatically.
+
 Retell WebSocket endpoint:
 
 ```text

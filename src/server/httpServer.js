@@ -31,10 +31,11 @@ const server = http.createServer(async (request, response) => {
         return sendJson(response, 400, { error: "Missing non-empty `input`." });
       }
 
-      return sendJson(response, 200, planTutorTurn({
+      return sendJson(response, 200, await planTutorTurn({
         input,
         curriculum,
-        state: body.state ?? {}
+        state: body.state ?? {},
+        history: Array.isArray(body.history) ? body.history : []
       }));
     }
 

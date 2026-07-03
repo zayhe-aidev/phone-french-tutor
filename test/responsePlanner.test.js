@@ -5,7 +5,7 @@ import { planTutorTurn } from "../src/tutor/responsePlanner.js";
 
 test("plans a short bilingual turn for an English learning question", async () => {
   const curriculum = await loadCurriculum();
-  const turn = planTutorTurn({
+  const turn = await planTutorTurn({
     input: "How do I say I want a train ticket?",
     curriculum,
     state: { learnerLevel: "beginner" }
@@ -19,7 +19,7 @@ test("plans a short bilingual turn for an English learning question", async () =
 
 test("uses emergency chapter and English fallback for possible emergency language", async () => {
   const curriculum = await loadCurriculum();
-  const turn = planTutorTurn({
+  const turn = await planTutorTurn({
     input: "I need help, call the police",
     curriculum,
     state: {

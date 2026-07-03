@@ -40,7 +40,7 @@ export function attachRetellWebSocket(server, { curriculum, pathPrefix = "/llm-w
       content: process.env.BEGIN_MESSAGE ?? defaultBeginMessage
     });
 
-    webSocket.on("message", (data, isBinary) => {
+    webSocket.on("message", async (data, isBinary) => {
       if (isBinary) {
         webSocket.close(1002, "Retell LLM websocket expects text JSON.");
         return;
@@ -54,7 +54,7 @@ export function attachRetellWebSocket(server, { curriculum, pathPrefix = "/llm-w
         return;
       }
 
-      const nextState = handleRetellEvent({
+      const nextState = await handleRetellEvent({
         event,
         webSocket,
         curriculum,
@@ -75,7 +75,7 @@ export function attachRetellWebSocket(server, { curriculum, pathPrefix = "/llm-w
   return webSocketServer;
 }
 
-export function handleRetellEvent({ event, webSocket, curriculum, state }) {
+export async function handleRetellEvent({ event, webSocket, curriculum, state }) {
   if (event.interaction_type === "ping_pong") {
     sendJson(webSocket, {
       response_type: "ping_pong",
@@ -109,10 +109,11 @@ export function handleRetellEvent({ event, webSocket, curriculum, state }) {
   }
 
   const input = latestUserUtterance(event.transcript);
-  const turn = planTutorTurn({
+  const turn = await planTutorTurn({
     input: input || "I need a little help.",
     curriculum,
-    state
+    state,
+    history: event.transcript ?? []
   });
 
   sendRetellResponse(webSocket, {

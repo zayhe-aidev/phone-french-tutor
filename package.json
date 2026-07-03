@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "create-agent": "node scripts/create-retell-agent.mjs",
     "demo": "node src/cli/demo.js",
     "start": "node src/server/httpServer.js",
     "server": "node src/server/httpServer.js",
