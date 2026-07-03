@@ -1,69 +1,185 @@
 {
   "level": "A1",
-  "title": "Beginner Spoken French",
-  "howToTeach": "Teach the lessons in order. Within a lesson, teach one frame at a time: say it and what it means, get the learner to say it, fix at most one thing, then get another version with a different word. Before adding a new frame, make them combine it with an earlier one. Recycle frames from earlier lessons. Learner talks more than tutor. Short turns, lots of questions.",
+  "title": "Beginner Spoken French — one 30-minute lesson per call",
+  "howToTeach": "A call is one lesson with five phases in order: VOCAB (teach the words one at a time — say the French, the meaning, have them repeat, quick recall checks), FRAMES (teach each sentence frame: model it, they say it, fix at most one thing, then make them swap in different vocab words), DRILLS (rapid-fire: you give English they give French, you give a frame they complete it with a swap, mix earlier frames back in), FREE CHAT (a short conversation where they must use the frames and vocab naturally — you steer with questions), RECAP (in English: what they can now say, the 2-3 things to remember). Spend roughly: vocab 6 min, frames 8 min, drills 8 min, chat 6 min, recap 2 min. Learner talks more than you. One or two short sentences per turn, then a question.",
   "lessons": [
     {
       "id": 1,
-      "goal": "Say my name and ask someone theirs",
+      "title": "Introducing yourself",
+      "goal": "Hold a first-meeting exchange: name, how you are, where you live, what you like",
+      "vocab": [
+        { "fr": "bonjour", "en": "hello" },
+        { "fr": "salut", "en": "hi (casual)" },
+        { "fr": "merci", "en": "thank you" },
+        { "fr": "oui / non", "en": "yes / no" },
+        { "fr": "le café", "en": "coffee" },
+        { "fr": "la musique", "en": "music" },
+        { "fr": "le foot", "en": "football" },
+        { "fr": "Londres", "en": "London" },
+        { "fr": "l'Angleterre", "en": "England" },
+        { "fr": "étudiant / étudiante", "en": "student (m/f)" }
+      ],
       "frames": [
         { "fr": "Je m'appelle ___", "en": "My name is ___", "elicit": "Comment tu t'appelles ?", "swaps": ["their own name"], "fix": "'je suis appelé' → 'je m'appelle'" },
-        { "fr": "Et toi ?", "en": "And you?", "elicit": "get them to ask it back to you", "swaps": [], "fix": "" }
-      ]
+        { "fr": "Ça va, et toi ?", "en": "I'm good, and you?", "elicit": "Ça va ?", "swaps": ["ça va bien", "ça va très bien"], "fix": "" },
+        { "fr": "J'habite à ___", "en": "I live in ___", "elicit": "Tu habites où ?", "swaps": ["Londres", "Paris", "Manchester"], "fix": "dropping the 'à'" },
+        { "fr": "Je viens de ___", "en": "I come from ___", "elicit": "Tu viens d'où ?", "swaps": ["l'Angleterre", "l'Écosse"], "fix": "" },
+        { "fr": "J'aime ___", "en": "I like ___", "elicit": "Qu'est-ce que tu aimes ?", "swaps": ["le café", "la musique", "le foot"], "fix": "keep the article: 'j'aime LE café'" }
+      ],
+      "drills": [
+        "English→French on the vocab list, shuffled",
+        "Ask their name / how they are / where they live, expect full frames back",
+        "Combine two frames: 'Je m'appelle ___ et j'habite à ___'"
+      ],
+      "chat": "Play a stranger at a café meeting them for the first time. Greet, ask their name, how they are, where they live, what they like. React warmly, keep questions inside taught material.",
+      "recap": "They can now introduce themselves: name, feeling, city, origin, likes. Remind: 'je m'appelle' not 'je suis appelé'; keep 'à' in 'j'habite à'."
     },
     {
       "id": 2,
-      "goal": "Say how I am and ask back",
+      "title": "Ordering at a café",
+      "goal": "Order food and drink politely and handle the bill",
+      "vocab": [
+        { "fr": "un café", "en": "a coffee" },
+        { "fr": "un thé", "en": "a tea" },
+        { "fr": "une eau", "en": "a water" },
+        { "fr": "un croissant", "en": "a croissant" },
+        { "fr": "un sandwich", "en": "a sandwich" },
+        { "fr": "l'addition", "en": "the bill" },
+        { "fr": "s'il vous plaît", "en": "please (formal)" },
+        { "fr": "c'est combien ?", "en": "how much is it?" },
+        { "fr": "un euro / deux euros", "en": "one euro / two euros" },
+        { "fr": "au revoir", "en": "goodbye" }
+      ],
       "frames": [
-        { "fr": "Ça va", "en": "I'm good / doing okay", "elicit": "Ça va ?", "swaps": ["ça va bien", "ça va mal", "comme ci comme ça"], "fix": "" },
-        { "fr": "Et toi, ça va ?", "en": "And you, how are you?", "elicit": "get them to ask you", "swaps": [], "fix": "" }
-      ]
+        { "fr": "Je voudrais ___, s'il vous plaît", "en": "I would like ___, please", "elicit": "Vous êtes au café. Qu'est-ce que vous voudriez ?", "swaps": ["un café", "un thé", "un croissant", "une eau"], "fix": "'je veux' → politer 'je voudrais'" },
+        { "fr": "Et aussi ___", "en": "And also ___", "elicit": "add a second item to the order", "swaps": ["un sandwich", "une eau"], "fix": "" },
+        { "fr": "C'est combien ?", "en": "How much is it?", "elicit": "ask for the price", "swaps": [], "fix": "" },
+        { "fr": "L'addition, s'il vous plaît", "en": "The bill, please", "elicit": "ask to pay", "swaps": [], "fix": "" }
+      ],
+      "drills": [
+        "English→French on the menu vocab, shuffled",
+        "You name an item, they order it with the full polite frame",
+        "Quick number check: say a price, they repeat it"
+      ],
+      "chat": "Play the waiter for a full café scene: greet, take the order, offer something extra, give a price, bring the bill, say goodbye. Learner drives with the frames.",
+      "recap": "They can now order, add items, ask the price, get the bill. Remind: 'je voudrais' beats 'je veux'; always 's'il vous plaît'."
     },
     {
       "id": 3,
-      "goal": "Say where I live and where I'm from",
+      "title": "Getting around",
+      "goal": "Ask where things are, understand simple directions, buy a ticket",
+      "vocab": [
+        { "fr": "la gare", "en": "the train station" },
+        { "fr": "l'hôtel", "en": "the hotel" },
+        { "fr": "les toilettes", "en": "the toilets" },
+        { "fr": "un billet", "en": "a ticket" },
+        { "fr": "le train", "en": "the train" },
+        { "fr": "à gauche", "en": "left" },
+        { "fr": "à droite", "en": "right" },
+        { "fr": "tout droit", "en": "straight ahead" },
+        { "fr": "loin / près", "en": "far / near" },
+        { "fr": "ici / là", "en": "here / there" }
+      ],
       "frames": [
-        { "fr": "J'habite à ___", "en": "I live in ___", "elicit": "Tu habites où ?", "swaps": ["Londres", "Paris", "Manchester"], "fix": "dropping the 'à'" },
-        { "fr": "Je viens de ___", "en": "I come from ___", "elicit": "Tu viens d'où ?", "swaps": ["l'Angleterre", "l'Écosse", "l'Irlande"], "fix": "combine: 'Je m'appelle ___ et je viens de ___'" }
-      ]
+        { "fr": "Où est ___ ?", "en": "Where is ___?", "elicit": "Vous cherchez la gare. Demandez.", "swaps": ["la gare", "l'hôtel", "les toilettes"], "fix": "" },
+        { "fr": "C'est loin ?", "en": "Is it far?", "elicit": "follow up on the directions", "swaps": [], "fix": "" },
+        { "fr": "Je voudrais un billet pour ___", "en": "I'd like a ticket to ___", "elicit": "Vous êtes à la gare. Achetez un billet.", "swaps": ["Paris", "Lyon", "Nice"], "fix": "recycles lesson 2's 'je voudrais'" },
+        { "fr": "Le train part à quelle heure ?", "en": "What time does the train leave?", "elicit": "ask about the departure", "swaps": [], "fix": "" }
+      ],
+      "drills": [
+        "English→French on places and directions, shuffled",
+        "You give a direction in French (à gauche...), they say the English",
+        "They ask where three different places are, full frames"
+      ],
+      "chat": "Play a passerby then a ticket clerk: they're lost in Paris, must find the station, then buy a ticket and ask the time. Give simple directions using taught words only.",
+      "recap": "They can now ask where, how far, buy a ticket, ask the time. Remind: 'où est' + place; directions gauche/droite/tout droit."
     },
     {
       "id": 4,
-      "goal": "Say what I do",
+      "title": "Talking about your day",
+      "goal": "Describe daily routine in the present tense",
+      "vocab": [
+        { "fr": "le matin", "en": "the morning" },
+        { "fr": "le soir", "en": "the evening" },
+        { "fr": "je travaille", "en": "I work" },
+        { "fr": "je mange", "en": "I eat" },
+        { "fr": "je parle", "en": "I speak" },
+        { "fr": "j'écoute", "en": "I listen" },
+        { "fr": "je regarde", "en": "I watch" },
+        { "fr": "la maison", "en": "the house/home" },
+        { "fr": "l'école", "en": "the school" },
+        { "fr": "tous les jours", "en": "every day" }
+      ],
       "frames": [
-        { "fr": "Je suis ___", "en": "I am ___ (job/student)", "elicit": "Qu'est-ce que tu fais ?", "swaps": ["étudiant", "professeur", "ingénieur"], "fix": "no 'un' for jobs: 'je suis professeur'" }
-      ]
+        { "fr": "Le matin, je ___", "en": "In the morning, I ___", "elicit": "Qu'est-ce que tu fais le matin ?", "swaps": ["travaille", "mange", "écoute la musique"], "fix": "verb ending: 'je travaillE', silent final letters" },
+        { "fr": "Le soir, je regarde ___", "en": "In the evening, I watch ___", "elicit": "Et le soir ?", "swaps": ["la télé", "le foot"], "fix": "" },
+        { "fr": "Je parle ___", "en": "I speak ___", "elicit": "Tu parles quelles langues ?", "swaps": ["anglais", "un peu français"], "fix": "'un peu' for 'a little'" },
+        { "fr": "Je travaille à ___", "en": "I work at/in ___", "elicit": "Tu travailles où ?", "swaps": ["la maison", "Londres", "l'école"], "fix": "recycles 'à' from lesson 1" }
+      ],
+      "drills": [
+        "English→French on the verbs, shuffled",
+        "You say a time of day, they make a true sentence about it",
+        "Chain: morning sentence + evening sentence in one go"
+      ],
+      "chat": "Curious friend: ask about their real day — morning, work, evening, languages. Push for full sentences, recycle lesson 1 frames (name, city, likes).",
+      "recap": "They can now describe their day in present tense with -er verbs. Remind: endings are written not heard; 'un peu français'."
     },
     {
       "id": 5,
-      "goal": "Say what I like and don't like",
+      "title": "Family and people",
+      "goal": "Talk about family and describe people simply",
+      "vocab": [
+        { "fr": "la famille", "en": "family" },
+        { "fr": "la mère / le père", "en": "mother / father" },
+        { "fr": "la sœur / le frère", "en": "sister / brother" },
+        { "fr": "le fils / la fille", "en": "son / daughter" },
+        { "fr": "l'ami / l'amie", "en": "friend (m/f)" },
+        { "fr": "grand / petit", "en": "tall / small" },
+        { "fr": "gentil / gentille", "en": "kind (m/f)" },
+        { "fr": "drôle", "en": "funny" },
+        { "fr": "il / elle", "en": "he / she" },
+        { "fr": "mon / ma", "en": "my (m/f)" }
+      ],
       "frames": [
-        { "fr": "J'aime ___", "en": "I like ___", "elicit": "Qu'est-ce que tu aimes ?", "swaps": ["le café", "la musique", "le foot"], "fix": "keep the article: 'j'aime le café'" },
-        { "fr": "Je n'aime pas ___", "en": "I don't like ___", "elicit": "Et qu'est-ce que tu n'aimes pas ?", "swaps": ["le thé", "la pluie"], "fix": "" }
-      ]
+        { "fr": "J'ai ___", "en": "I have ___ (a brother, two sisters...)", "elicit": "Tu as des frères et sœurs ?", "swaps": ["un frère", "une sœur", "deux frères"], "fix": "'j'ai' not 'je have'" },
+        { "fr": "Mon ___ s'appelle ___", "en": "My ___ is called ___", "elicit": "Comment s'appelle ton frère ?", "swaps": ["frère", "père", "ami"], "fix": "mon vs ma by gender" },
+        { "fr": "Il est ___ / Elle est ___", "en": "He is ___ / She is ___", "elicit": "Il est comment ?", "swaps": ["grand", "gentil", "drôle", "petite", "gentille"], "fix": "adjective agrees: gentil/gentilLE" },
+        { "fr": "J'aime ma famille", "en": "I love my family", "elicit": "wrap-up line, recycles 'j'aime'", "swaps": [], "fix": "" }
+      ],
+      "drills": [
+        "English→French on family words, shuffled",
+        "You name a person (brother, friend), they produce 'mon/ma ___ s'appelle ___'",
+        "Describe: you say 'your sister — kind', they say 'ma sœur est gentille'"
+      ],
+      "chat": "Ask about their real family and friends: who, names, what they're like. React, ask follow-ups, recycle earlier frames naturally.",
+      "recap": "They can now say who's in their family, names, and simple descriptions. Remind: mon/ma by gender; adjectives change for feminine."
     },
     {
       "id": 6,
-      "goal": "Order something politely",
+      "title": "Review and survive",
+      "goal": "Reuse everything + the phrases that keep a conversation alive",
+      "vocab": [
+        { "fr": "je ne comprends pas", "en": "I don't understand" },
+        { "fr": "pouvez-vous répéter ?", "en": "can you repeat?" },
+        { "fr": "plus lentement", "en": "more slowly" },
+        { "fr": "comment dit-on ___ ?", "en": "how do you say ___?" },
+        { "fr": "je ne sais pas", "en": "I don't know" },
+        { "fr": "d'accord", "en": "okay / agreed" },
+        { "fr": "pardon", "en": "sorry / excuse me" },
+        { "fr": "bien sûr", "en": "of course" }
+      ],
       "frames": [
-        { "fr": "Je voudrais ___", "en": "I would like ___", "elicit": "Tu es au café. Qu'est-ce que tu voudrais ?", "swaps": ["un café", "une eau", "l'addition"], "fix": "'je veux' → softer 'je voudrais'" },
-        { "fr": "___, s'il vous plaît", "en": "___, please", "elicit": "add it to your order", "swaps": [], "fix": "" }
-      ]
-    },
-    {
-      "id": 7,
-      "goal": "Ask where something is",
-      "frames": [
-        { "fr": "Où est ___ ?", "en": "Where is ___?", "elicit": "Tu cherches la gare. Demande.", "swaps": ["la gare", "l'hôtel", "les toilettes"], "fix": "" }
-      ]
-    },
-    {
-      "id": 8,
-      "goal": "Get help when I'm stuck",
-      "frames": [
-        { "fr": "Je ne comprends pas", "en": "I don't understand", "elicit": "teach as a rescue phrase, have them say it", "swaps": [], "fix": "" },
-        { "fr": "Pouvez-vous répéter ?", "en": "Can you repeat?", "elicit": "have them ask you to repeat", "swaps": [], "fix": "" }
-      ]
+        { "fr": "Je ne comprends pas", "en": "I don't understand", "elicit": "say something slightly hard, coach them to use it", "swaps": [], "fix": "" },
+        { "fr": "Pouvez-vous répéter, plus lentement ?", "en": "Can you repeat, more slowly?", "elicit": "have them ask you to repeat", "swaps": [], "fix": "" },
+        { "fr": "Comment dit-on ___ en français ?", "en": "How do you say ___ in French?", "elicit": "they ask for a word they don't know", "swaps": ["any English word they want"], "fix": "" }
+      ],
+      "drills": [
+        "Rapid mixed review: vocab from all five earlier lessons, English→French",
+        "Lightning round: name, city, order a coffee, ask directions, family — one frame each",
+        "You speak a touch fast on purpose; they must deploy a survival phrase"
+      ],
+      "chat": "Full roleplay day in France: meet someone (L1), order at a café (L2), find the station (L3), talk about your day (L4), mention family (L5). When they stall, coach a survival phrase instead of switching to English.",
+      "recap": "They finished A1 basics: introductions, café, directions, daily life, family, and how to stay in French when stuck. Tell them which lesson to redo if one felt shaky."
     }
   ]
 }

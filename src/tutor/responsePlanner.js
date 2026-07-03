@@ -6,14 +6,14 @@ import {
 import { buildCoursePrompt, buildCourseTemplate } from "./promptBuilder.js";
 import { generateTutorReply, isLlmConfigured } from "./llmClient.js";
 
-// Walks the learner through the course one frame at a time. Per-call position is
-// held in state (lessonIndex, frameIndex, attempts) and passed back each turn.
-//
-// Advancement rule (POC, deterministic — no memory across calls):
-//   - A frame is first "introduced" (attempts 0 -> presented, attempts := 1).
-//   - The learner then attempts it. A French-ish attempt while not confused
-//     counts as success and we move on. After 3 tries we move on regardless so
-//     the call never gets stuck looping one frame.
+// One call = one lesson, five phases in order:
+//   vocab -> frames -> drills -> chat -> recap -> done
+// vocab/frames step item-by-item (advance on a French attempt, or after 3
+// tries). drills/chat are turn-budgeted. recap is one turn. No cross-call
+// memory: the caller can pick a lesson on their first turn, else lesson 1.
+const DRILL_TURNS = 10;
+const CHAT_TURNS = 8;
+
 export async function planTutorTurn({ input, course, state = {}, history = [] }) {
   const language = classifyLanguage(input);
   const fallback = assessEnglishFallbackUrgency(input, {
@@ -27,11 +27,16 @@ export async function planTutorTurn({ input, course, state = {}, history = [] })
     learnerLevel: state.learnerLevel ?? "beginner"
   });
 
-  const step = advance({
-    lessons: course.lessons,
-    lessonIndex: clamp(state.lessonIndex ?? 0, 0, course.lessons.length),
-    frameIndex: state.frameIndex ?? 0,
+  const lessonIndex = state.lessonIndex ?? pickLesson(input, course);
+  const lesson = course.lessons[lessonIndex] ?? course.lessons[0];
+
+  const step = advancePhase({
+    lesson,
+    phase: state.phase ?? "vocab",
+    itemIndex: state.itemIndex ?? 0,
     attempts: state.attempts ?? 0,
+    turnsInPhase: state.turnsInPhase ?? 0,
+    input,
     spokeFrench: language.language === "fr" || language.language === "mixed",
     confused: fallback.urgency === "high"
   });
@@ -44,12 +49,7 @@ export async function planTutorTurn({ input, course, state = {}, history = [] })
     englishFallbackReason: fallback.reason
   };
 
-  const { response, source } = await produceReply({
-    course,
-    step,
-    signals,
-    history
-  });
+  const { response, source } = await produceReply({ course, lesson, step, signals, history });
 
   return {
     response,
@@ -57,102 +57,146 @@ export async function planTutorTurn({ input, course, state = {}, history = [] })
     responseMode,
     spokenLanguage: language.language,
     englishFallbackUrgency: fallback.urgency,
-    lesson: step.lesson ? { id: step.lesson.id, goal: step.lesson.goal } : null,
-    frame: step.frame ? step.frame.fr : null,
-    situation: step.situation,
+    lesson: { id: lesson.id, title: lesson.title },
+    phase: step.phase,
+    item: step.item ?? null,
     nextState: {
       ...state,
-      lessonIndex: step.nextLessonIndex,
-      frameIndex: step.nextFrameIndex,
-      attempts: step.nextAttempts
+      lessonIndex,
+      phase: step.nextPhase,
+      itemIndex: step.nextItemIndex,
+      attempts: step.nextAttempts,
+      turnsInPhase: step.nextTurnsInPhase
     }
   };
 }
 
-function advance({ lessons, lessonIndex, frameIndex, attempts, spokeFrench, confused }) {
-  // Course finished — free-chat wrap-up mode.
-  if (lessonIndex >= lessons.length) {
-    return {
-      situation: "course_complete",
-      lesson: null,
-      frame: null,
-      taughtSoFar: collectTaught(lessons, lessons.length, 0),
-      justCompleted: null,
-      nextLessonIndex: lessons.length,
-      nextFrameIndex: 0,
-      nextAttempts: 0
-    };
-  }
+// On the very first turn the caller may name a lesson ("lesson two", "the cafe
+// one"); otherwise start at lesson 1.
+export function pickLesson(input, course) {
+  const normalized = input.toLowerCase();
 
-  const presented = attempts > 0;
-  const success = presented && spokeFrench && !confused;
-  const shouldAdvance = presented && (success || attempts >= 3);
+  const numberWords = ["one", "two", "three", "four", "five", "six", "un", "deux", "trois", "quatre", "cinq", "six"];
+  const digit = normalized.match(/lesson\s+(\d)/)?.[1];
+  if (digit && course.lessons[Number(digit) - 1]) return Number(digit) - 1;
 
-  let situation;
-  let justCompleted = null;
-  let nextLessonIndex = lessonIndex;
-  let nextFrameIndex = frameIndex;
+  const word = numberWords.findIndex((w) => new RegExp(`lesson\\s+${w}\\b`).test(normalized));
+  if (word !== -1 && course.lessons[word % 6]) return word % 6;
 
-  if (shouldAdvance) {
-    justCompleted = lessons[lessonIndex].frames[frameIndex];
-    nextFrameIndex = frameIndex + 1;
-    if (nextFrameIndex >= lessons[lessonIndex].frames.length) {
-      nextLessonIndex = lessonIndex + 1;
-      nextFrameIndex = 0;
+  const byTitle = course.lessons.findIndex((lesson) =>
+    lesson.title.toLowerCase().split(/\s+/).some((token) => token.length > 3 && normalized.includes(token))
+  );
+  return byTitle !== -1 ? byTitle : 0;
+}
+
+function containsPhrase(input, phrase) {
+  const clean = (text) => text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/___/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const target = clean(phrase);
+  if (!target) return false;
+  // For frames with blanks, matching the first couple of words is enough.
+  const stem = target.split(" ").slice(0, 3).join(" ");
+  return clean(input).includes(stem);
+}
+
+function advancePhase({ lesson, phase, itemIndex, attempts, turnsInPhase, input, spokeFrench, confused }) {
+  if (phase === "vocab" || phase === "frames") {
+    const items = phase === "vocab" ? lesson.vocab : lesson.frames;
+    const presented = attempts > 0;
+    // Saying the target itself always counts, even when it's a single word the
+    // language classifier can't score (e.g. "salut").
+    const echoedTarget = presented && items[itemIndex] && containsPhrase(input, items[itemIndex].fr);
+    const success = presented && !confused && (spokeFrench || echoedTarget);
+    const shouldAdvance = presented && (success || attempts >= 3);
+
+    let situation = presented ? (shouldAdvance ? "advanced" : "retry") : "new_item";
+    let nextItemIndex = shouldAdvance ? itemIndex + 1 : itemIndex;
+
+    if (nextItemIndex >= items.length) {
+      const nextPhase = phase === "vocab" ? "frames" : "drills";
+      return {
+        phase: nextPhase,
+        situation: "phase_start",
+        item: null,
+        nextPhase,
+        nextItemIndex: 0,
+        nextAttempts: 0,
+        nextTurnsInPhase: 1
+      };
     }
-    situation = "advanced";
-  } else if (!presented) {
-    situation = "new_frame";
-  } else {
-    situation = "retry";
-  }
 
-  if (nextLessonIndex >= lessons.length) {
     return {
-      situation: "course_complete",
-      lesson: null,
-      frame: null,
-      taughtSoFar: collectTaught(lessons, lessons.length, 0),
-      justCompleted,
-      nextLessonIndex: lessons.length,
-      nextFrameIndex: 0,
-      nextAttempts: 0
+      phase,
+      situation,
+      item: items[nextItemIndex],
+      nextPhase: phase,
+      nextItemIndex,
+      nextAttempts: situation === "retry" ? attempts + 1 : 1,
+      nextTurnsInPhase: 0
     };
   }
 
-  const lesson = lessons[nextLessonIndex];
-  const frame = lesson.frames[nextFrameIndex];
-  // After introducing/advancing to a frame it counts as presented (attempts 1);
-  // a retry just increments.
-  const nextAttempts = situation === "retry" ? attempts + 1 : 1;
+  if (phase === "drills" || phase === "chat") {
+    const budget = phase === "drills" ? DRILL_TURNS : CHAT_TURNS;
+    if (turnsInPhase >= budget) {
+      const nextPhase = phase === "drills" ? "chat" : "recap";
+      return {
+        phase: nextPhase,
+        situation: "phase_start",
+        item: null,
+        nextPhase,
+        nextItemIndex: 0,
+        nextAttempts: 0,
+        nextTurnsInPhase: 1
+      };
+    }
 
+    return {
+      phase,
+      situation: "ongoing",
+      item: null,
+      nextPhase: phase,
+      nextItemIndex: 0,
+      nextAttempts: 0,
+      nextTurnsInPhase: turnsInPhase + 1
+    };
+  }
+
+  if (phase === "recap") {
+    return {
+      phase: "recap",
+      situation: "ongoing",
+      item: null,
+      nextPhase: "done",
+      nextItemIndex: 0,
+      nextAttempts: 0,
+      nextTurnsInPhase: 0
+    };
+  }
+
+  // done — light free chat until they hang up
   return {
-    situation,
-    lesson,
-    frame,
-    taughtSoFar: collectTaught(lessons, nextLessonIndex, nextFrameIndex),
-    justCompleted,
-    nextLessonIndex,
-    nextFrameIndex,
-    nextAttempts
+    phase: "done",
+    situation: "ongoing",
+    item: null,
+    nextPhase: "done",
+    nextItemIndex: 0,
+    nextAttempts: 0,
+    nextTurnsInPhase: 0
   };
 }
 
-// All frame phrases strictly before the current position — the pool to recycle.
-function collectTaught(lessons, lessonIndex, frameIndex) {
-  const taught = [];
-  for (let l = 0; l < lessons.length && l <= lessonIndex; l += 1) {
-    const frames = lessons[l].frames;
-    const upTo = l === lessonIndex ? frameIndex : frames.length;
-    for (let f = 0; f < upTo; f += 1) taught.push(frames[f].fr);
-  }
-  return taught;
-}
-
-async function produceReply({ course, step, signals, history }) {
+async function produceReply({ course, lesson, step, signals, history }) {
   if (isLlmConfigured()) {
     try {
-      const { system, messages } = buildCoursePrompt({ course, step, signals, history });
+      const { system, messages } = buildCoursePrompt({ course, lesson, step, signals, history });
       const response = await generateTutorReply({ system, messages });
       return { response, source: "llm" };
     } catch (error) {
@@ -160,9 +204,5 @@ async function produceReply({ course, step, signals, history }) {
     }
   }
 
-  return { response: buildCourseTemplate({ step, signals }), source: "template" };
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
+  return { response: buildCourseTemplate({ lesson, step, signals }), source: "template" };
 }

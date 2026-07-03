@@ -17,8 +17,13 @@ export async function loadCourse(coursePath = defaultCoursePath) {
   }
 
   for (const lesson of course.lessons) {
-    if (!Array.isArray(lesson.frames) || lesson.frames.length === 0) {
-      throw new Error(`Lesson ${lesson.id} has no frames.`);
+    for (const field of ["vocab", "frames", "drills"]) {
+      if (!Array.isArray(lesson[field]) || lesson[field].length === 0) {
+        throw new Error(`Lesson ${lesson.id} is missing ${field}.`);
+      }
+    }
+    if (!lesson.chat || !lesson.recap) {
+      throw new Error(`Lesson ${lesson.id} is missing chat or recap.`);
     }
   }
 

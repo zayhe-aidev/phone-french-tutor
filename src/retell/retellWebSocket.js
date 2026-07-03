@@ -1,7 +1,7 @@
 import { WebSocketServer } from "ws";
 import { planTutorTurn } from "../tutor/responsePlanner.js";
 
-const defaultBeginMessage = "Salut ! I'm Margot, your French tutor. Let's start simple — comment tu t'appelles ? That means: what's your name?";
+const defaultBeginMessage = "Salut ! I'm Margot, your French tutor. Today's lesson is a full one: new words, sentences, a quick drill, then we just talk. Ready? Say oui — or name a lesson, like lesson two, the café one.";
 
 export function attachRetellWebSocket(server, { course, pathPrefix = "/llm-websocket" }) {
   const webSocketServer = new WebSocketServer({ noServer: true });

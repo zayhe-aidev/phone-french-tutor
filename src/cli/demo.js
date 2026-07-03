@@ -12,6 +12,6 @@ let state = { learnerLevel: "beginner" };
 for (const input of inputs) {
   const turn = await planTutorTurn({ input, course, state });
   console.log(`\n🗣  ${input}`);
-  console.log(`🎓 [${turn.situation}] ${turn.response}`);
+  console.log(`🎓 [L${turn.lesson.id}/${turn.phase}] ${turn.response}`);
   state = turn.nextState;
 }

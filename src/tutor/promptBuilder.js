@@ -1,5 +1,5 @@
-// Builds the system prompt + messages for a single tutoring turn, given where
-// the learner is in the course and what language they just spoke.
+// Builds the system prompt + messages for one tutoring turn, given the lesson,
+// the phase of the lesson we're in, and what language the learner just spoke.
 
 const PERSONA = [
   "You are Margot, a warm, upbeat, extraverted French tutor on a live phone call.",
@@ -17,21 +17,22 @@ const RESPONSE_MODE = {
   mostly_english: "Speak mostly English to rescue them, but still leave them one French phrase to try."
 };
 
-export function buildCoursePrompt({ course, step, signals, history }) {
+export function buildCoursePrompt({ course, lesson, step, signals, history }) {
   const lines = [
     PERSONA,
     "",
-    `# METHOD`,
+    "# THE LESSON (one full phone call, five phases)",
     course.howToTeach,
     "",
-    `# RESPONSE LANGUAGE`,
+    `Today's lesson: "${lesson.title}" — goal: ${lesson.goal}.`,
+    "",
+    "# RESPONSE LANGUAGE",
     RESPONSE_MODE[signals.responseMode] ?? RESPONSE_MODE.bilingual,
     emergencyDirective(signals),
     confusionDirective(signals),
     "",
-    `# WHERE YOU ARE`,
-    ...situationBlock(step),
-    recycleLine(step),
+    "# WHERE YOU ARE RIGHT NOW",
+    ...phaseBlock(lesson, step),
     "",
     "Respond as Margot now. One or two short sentences, then a question."
   ].filter((line) => line !== null && line !== undefined);
@@ -42,49 +43,74 @@ export function buildCoursePrompt({ course, step, signals, history }) {
   };
 }
 
-function situationBlock(step) {
-  if (step.situation === "course_complete") {
+function phaseBlock(lesson, step) {
+  const vocabList = lesson.vocab.map((v) => `${v.fr} = ${v.en}`).join("; ");
+  const frameList = lesson.frames.map((f) => `"${f.fr}" (${f.en})`).join("; ");
+
+  if (step.phase === "vocab") {
+    const v = step.item;
+    const intro = step.situation === "phase_start"
+      ? "You are STARTING the vocab phase — tell them you'll warm up with today's words."
+      : null;
     return [
-      "The learner has finished the beginner course. Have a short, fun free chat",
-      "in French, reusing phrases they already learned. Keep it easy and warm."
+      intro,
+      "Phase 1 of 5: VOCAB.",
+      v ? `Current word: "${v.fr}" = "${v.en}".` : null,
+      step.situation === "retry"
+        ? "They haven't said it yet or slipped to English — model it again, simply, and coax one attempt."
+        : "Teach it: say the French, the meaning, have them say it back. Then a quick recall check of an earlier word if natural.",
+      `Words already covered are earlier in this list: ${vocabList}.`
+    ].filter(Boolean);
+  }
+
+  if (step.phase === "frames") {
+    const f = step.item;
+    if (!f) {
+      return ["Phase 2 of 5: SENTENCE FRAMES. Announce you'll now build sentences with those words."];
+    }
+    return [
+      "Phase 2 of 5: SENTENCE FRAMES.",
+      `Current frame: "${f.fr}" — means "${f.en}".`,
+      f.elicit ? `Pull it out of them with: ${f.elicit}` : null,
+      f.swaps?.length ? `Have them swap in: ${f.swaps.join(", ")}.` : null,
+      f.fix ? `Watch for: ${f.fix}.` : null,
+      step.situation === "retry"
+        ? "They haven't produced it yet — don't move on; model it again and get one attempt."
+        : "Model it, get them to say it, then one more version with a different swap.",
+      `Today's vocab for swapping: ${vocabList}.`
+    ].filter(Boolean);
+  }
+
+  if (step.phase === "drills") {
+    return [
+      step.situation === "phase_start" ? "Announce the drill round — quick-fire, keep the energy up." : null,
+      "Phase 3 of 5: DRILLS. One quick item per turn, then wait for their answer.",
+      `Run these drill types, mixed: ${lesson.drills.join(" | ")}`,
+      `Material: vocab — ${vocabList}. Frames — ${frameList}.`
+    ].filter(Boolean);
+  }
+
+  if (step.phase === "chat") {
+    return [
+      step.situation === "phase_start" ? "Announce you'll now just talk for a few minutes using what they learned." : null,
+      "Phase 4 of 5: FREE CHAT (stay in character, short turns).",
+      `Scenario: ${lesson.chat}`,
+      `Stick to material they know: vocab — ${vocabList}. Frames — ${frameList}.`
+    ].filter(Boolean);
+  }
+
+  if (step.phase === "recap") {
+    return [
+      "Phase 5 of 5: RECAP, in English, warm and brief.",
+      `Cover: ${lesson.recap}`,
+      "Then congratulate them and say they can hang up, or keep chatting in easy French if they want."
     ];
   }
 
-  const f = step.frame;
-  const frameFacts = [
-    `Lesson goal: ${step.lesson.goal}.`,
-    `Target phrase: "${f.fr}" — means "${f.en}".`,
-    f.elicit ? `Pull it out of them by asking / setting up: ${f.elicit}` : null,
-    f.swaps?.length ? `Words they can swap in: ${f.swaps.join(", ")}.` : null,
-    f.fix ? `Watch for this mistake: ${f.fix}.` : null
-  ].filter(Boolean);
-
-  if (step.situation === "advanced") {
-    return [
-      step.justCompleted
-        ? `They just handled "${step.justCompleted.fr}" — praise it in one breath, then move on.`
-        : "Move on to the next phrase.",
-      "Introduce this new phrase now:",
-      ...frameFacts
-    ];
-  }
-
-  if (step.situation === "retry") {
-    return [
-      "They haven't produced this yet, or slipped into English. Don't move on.",
-      "Model it again very simply and coax one attempt out of them:",
-      ...frameFacts
-    ];
-  }
-
-  // new_frame
-  return ["Introduce this phrase now:", ...frameFacts];
-}
-
-function recycleLine(step) {
-  const pool = (step.taughtSoFar ?? []).filter(Boolean);
-  if (pool.length === 0) return null;
-  return `Earlier phrases to weave back in when natural: ${pool.slice(-6).join("; ")}.`;
+  return [
+    "The lesson is DONE. Light, easy French small talk using today's material only.",
+    `Material: vocab — ${vocabList}. Frames — ${frameList}.`
+  ];
 }
 
 function emergencyDirective(signals) {
@@ -124,33 +150,42 @@ export function buildMessages(history, input) {
   return mapped.length ? mapped : [{ role: "user", content: input }];
 }
 
-// Deterministic reply used when no LLM key is set (or the LLM call fails). Keeps
-// a call alive and roughly on-method, but flat compared to the LLM.
-export function buildCourseTemplate({ step, signals }) {
+// Deterministic fallback when no LLM key is set or the call fails.
+export function buildCourseTemplate({ lesson, step, signals }) {
   if (signals.englishFallbackReason === "possible_emergency_or_safety_language") {
     return "This isn't an emergency service. Please hang up and call your local emergency number right now.";
   }
 
-  if (step.situation === "course_complete") {
-    return "Bravo, tu as fini ! On continue à parler un peu — qu'est-ce que tu aimes faire ?";
+  if (step.phase === "vocab" && step.item) {
+    if (signals.englishFallbackUrgency === "high") {
+      return `No problem. "${step.item.fr}" means "${step.item.en}". Try saying: "${step.item.fr}"`;
+    }
+    return step.situation === "retry"
+      ? `Encore: "${step.item.fr}" — "${step.item.en}". Say it with me: "${step.item.fr}"`
+      : `Nouveau mot: "${step.item.fr}" — "${step.item.en}". À toi !`;
   }
 
-  const f = step.frame;
-  if (signals.englishFallbackUrgency === "high") {
-    return `No problem. "${f.fr}" means "${f.en}". Try just saying: "${f.fr.replace(/ ?___/, "").trim()}"`;
+  if (step.phase === "frames" && step.item) {
+    const cue = step.item.elicit && step.item.elicit.includes("?") ? step.item.elicit : "À toi !";
+    return step.situation === "retry"
+      ? `Encore une fois: "${step.item.fr}" — "${step.item.en}". ${cue}`
+      : `Maintenant: "${step.item.fr}" — "${step.item.en}". ${cue}`;
   }
 
-  // Only the elicit lines that are real French prompts (questions) are safe to
-  // speak; the rest are stage directions for the LLM, so fall back to "À toi !".
-  const cue = f.elicit && f.elicit.includes("?") ? f.elicit : "À toi !";
+  if (step.phase === "drills") {
+    const v = lesson.vocab[Math.floor(Math.random() * lesson.vocab.length)];
+    return `Petit exercice — how do you say "${v.en}" in French?`;
+  }
 
-  if (step.situation === "advanced") {
-    return `Super ! Maintenant: "${f.fr}" — ${f.en}. ${cue}`;
+  if (step.phase === "chat") {
+    return "On discute un peu ! Raconte-moi — qu'est-ce que tu aimes ?";
   }
-  if (step.situation === "retry") {
-    return `Encore une fois: "${f.fr}" — "${f.en}". ${cue}`;
+
+  if (step.phase === "recap") {
+    return `Great work today! ${lesson.recap}`;
   }
-  return `On dit: "${f.fr}" — that means "${f.en}". ${cue}`;
+
+  return "C'était super ! Tu peux raccrocher, ou on continue à parler un peu.";
 }
 
 function mapRole(role) {
