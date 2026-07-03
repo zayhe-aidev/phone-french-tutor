@@ -1,9 +1,9 @@
 import { WebSocketServer } from "ws";
 import { planTutorTurn } from "../tutor/responsePlanner.js";
 
-const defaultBeginMessage = "Bonjour. I'm your French tutor. Say anything in English or French, and I'll help you practise.";
+const defaultBeginMessage = "Salut ! I'm Margot, your French tutor. Let's start simple — comment tu t'appelles ? That means: what's your name?";
 
-export function attachRetellWebSocket(server, { curriculum, pathPrefix = "/llm-websocket" }) {
+export function attachRetellWebSocket(server, { course, pathPrefix = "/llm-websocket" }) {
   const webSocketServer = new WebSocketServer({ noServer: true });
   const callStates = new Map();
 
@@ -57,7 +57,7 @@ export function attachRetellWebSocket(server, { curriculum, pathPrefix = "/llm-w
       const nextState = await handleRetellEvent({
         event,
         webSocket,
-        curriculum,
+        course,
         state
       });
 
@@ -75,7 +75,7 @@ export function attachRetellWebSocket(server, { curriculum, pathPrefix = "/llm-w
   return webSocketServer;
 }
 
-export async function handleRetellEvent({ event, webSocket, curriculum, state }) {
+export async function handleRetellEvent({ event, webSocket, course, state }) {
   if (event.interaction_type === "ping_pong") {
     sendJson(webSocket, {
       response_type: "ping_pong",
@@ -110,8 +110,8 @@ export async function handleRetellEvent({ event, webSocket, curriculum, state })
 
   const input = latestUserUtterance(event.transcript);
   const turn = await planTutorTurn({
-    input: input || "I need a little help.",
-    curriculum,
+    input: input || "...",
+    course,
     state,
     history: event.transcript ?? []
   });

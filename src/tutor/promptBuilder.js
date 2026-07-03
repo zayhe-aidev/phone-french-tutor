@@ -1,64 +1,111 @@
-// Turns the curriculum chapter + language signals + call state into the system
-// prompt and message list handed to the LLM. This is the single place the tutor
-// persona and language policy live for the LLM path.
+// Builds the system prompt + messages for a single tutoring turn, given where
+// the learner is in the course and what language they just spoke.
 
 const PERSONA = [
   "You are Margot, a warm, upbeat, extraverted French tutor on a live phone call.",
-  "You teach French to an English speaker. Everything you say is spoken aloud, so",
-  "never use markdown, bullet points, emoji, or symbols — only natural speech.",
+  "You teach an English speaker to SPEAK French. Everything you say is spoken",
+  "aloud — no markdown, lists, or symbols, just natural speech.",
   "",
-  "Your #1 rule: keep the learner talking. You talk less; they talk more. End",
-  "almost every turn with a short, easy question. Keep each turn to one or two",
-  "short sentences. Never lecture or give long explanations.",
-  "",
-  "Correct gently and sparingly — at most one or two things per turn. Recast the",
-  "correct version naturally, then invite the learner to try it. Praise real",
-  "effort briefly (\"Super!\", \"Bravo!\", \"Nice try!\")."
+  "Keep the learner talking more than you. Every turn is one or two short",
+  "sentences, then a question. Never lecture. Praise real effort briefly.",
+  "Correct at most one thing per turn: say the right version, have them repeat it."
 ].join("\n");
 
-const RESPONSE_MODE_INSTRUCTIONS = {
-  mostly_french: [
-    "RESPONSE LANGUAGE: Reply almost entirely in French. Keep it simple and clear.",
-    "Only use a word or two of English if absolutely needed."
-  ].join(" "),
-  bilingual: [
-    "RESPONSE LANGUAGE: Reply bilingually. Give the French, then a very short",
-    "English gloss so the learner follows, and ask them to say the French back."
-  ].join(" "),
-  mostly_english: [
-    "RESPONSE LANGUAGE: Reply mostly in English to rescue the learner, but still",
-    "hand them one simple French phrase to try."
-  ].join(" ")
+const RESPONSE_MODE = {
+  mostly_french: "Speak almost entirely in French, simple and clear.",
+  bilingual: "Give the French, then a very short English gloss, and ask them to say the French.",
+  mostly_english: "Speak mostly English to rescue them, but still leave them one French phrase to try."
 };
 
-export function buildTutorPrompt({ chapter, signals, state = {} }) {
-  const modeLine =
-    RESPONSE_MODE_INSTRUCTIONS[signals.responseMode] ??
-    RESPONSE_MODE_INSTRUCTIONS.bilingual;
-
-  const sections = [
+export function buildCoursePrompt({ course, step, signals, history }) {
+  const lines = [
     PERSONA,
     "",
-    "# CURRENT LESSON",
-    `Chapter: ${chapter.title} (${chapter.kind}).`,
-    chapter.goal ? `Goal: ${chapter.goal}` : null,
-    formatList("Useful phrases to draw on", chapter.corePhrases),
-    formatList("Practice prompts you can offer", chapter.practicePrompts),
-    formatList("Common learner mistakes to watch for", chapter.commonMistakes),
+    `# METHOD`,
+    course.howToTeach,
     "",
-    "# THIS TURN",
-    `The learner spoke in: ${describeLanguage(signals.spokenLanguage)}.`,
-    modeLine,
+    `# RESPONSE LANGUAGE`,
+    RESPONSE_MODE[signals.responseMode] ?? RESPONSE_MODE.bilingual,
     emergencyDirective(signals),
     confusionDirective(signals),
     "",
-    "Now respond as Margot. One or two short sentences, then a question."
-  ].filter(Boolean);
+    `# WHERE YOU ARE`,
+    ...situationBlock(step),
+    recycleLine(step),
+    "",
+    "Respond as Margot now. One or two short sentences, then a question."
+  ].filter((line) => line !== null && line !== undefined);
 
   return {
-    system: sections.join("\n"),
-    messages: buildMessages(state.history, signals.input)
+    system: lines.join("\n"),
+    messages: buildMessages(history, signals.input)
   };
+}
+
+function situationBlock(step) {
+  if (step.situation === "course_complete") {
+    return [
+      "The learner has finished the beginner course. Have a short, fun free chat",
+      "in French, reusing phrases they already learned. Keep it easy and warm."
+    ];
+  }
+
+  const f = step.frame;
+  const frameFacts = [
+    `Lesson goal: ${step.lesson.goal}.`,
+    `Target phrase: "${f.fr}" — means "${f.en}".`,
+    f.elicit ? `Pull it out of them by asking / setting up: ${f.elicit}` : null,
+    f.swaps?.length ? `Words they can swap in: ${f.swaps.join(", ")}.` : null,
+    f.fix ? `Watch for this mistake: ${f.fix}.` : null
+  ].filter(Boolean);
+
+  if (step.situation === "advanced") {
+    return [
+      step.justCompleted
+        ? `They just handled "${step.justCompleted.fr}" — praise it in one breath, then move on.`
+        : "Move on to the next phrase.",
+      "Introduce this new phrase now:",
+      ...frameFacts
+    ];
+  }
+
+  if (step.situation === "retry") {
+    return [
+      "They haven't produced this yet, or slipped into English. Don't move on.",
+      "Model it again very simply and coax one attempt out of them:",
+      ...frameFacts
+    ];
+  }
+
+  // new_frame
+  return ["Introduce this phrase now:", ...frameFacts];
+}
+
+function recycleLine(step) {
+  const pool = (step.taughtSoFar ?? []).filter(Boolean);
+  if (pool.length === 0) return null;
+  return `Earlier phrases to weave back in when natural: ${pool.slice(-6).join("; ")}.`;
+}
+
+function emergencyDirective(signals) {
+  if (signals.englishFallbackReason === "possible_emergency_or_safety_language") {
+    return [
+      "SAFETY OVERRIDE: they may be in a real emergency. Stop teaching, switch to",
+      "plain English, tell them this is not an emergency service and to hang up",
+      "and call their local emergency number now. Stay calm and brief."
+    ].join(" ");
+  }
+  return null;
+}
+
+function confusionDirective(signals) {
+  if (
+    signals.englishFallbackUrgency === "high" &&
+    signals.englishFallbackReason !== "possible_emergency_or_safety_language"
+  ) {
+    return "They're confused — explain in one short English sentence, then give one simple French phrase to say back.";
+  }
+  return null;
 }
 
 export function buildMessages(history, input) {
@@ -77,47 +124,33 @@ export function buildMessages(history, input) {
   return mapped.length ? mapped : [{ role: "user", content: input }];
 }
 
-function emergencyDirective(signals) {
+// Deterministic reply used when no LLM key is set (or the LLM call fails). Keeps
+// a call alive and roughly on-method, but flat compared to the LLM.
+export function buildCourseTemplate({ step, signals }) {
   if (signals.englishFallbackReason === "possible_emergency_or_safety_language") {
-    return [
-      "SAFETY OVERRIDE: The learner may be in a real emergency. Stop the lesson.",
-      "Switch to plain English. Tell them clearly this is not an emergency service",
-      "and they should hang up and call their local emergency number now",
-      "(for example 911, 112, or 999). Stay calm and brief."
-    ].join(" ");
+    return "This isn't an emergency service. Please hang up and call your local emergency number right now.";
   }
-  return null;
-}
 
-function confusionDirective(signals) {
-  if (
-    signals.englishFallbackUrgency === "high" &&
-    signals.englishFallbackReason !== "possible_emergency_or_safety_language"
-  ) {
-    return [
-      "The learner is confused or asked for help. Briefly explain in English",
-      "(one sentence), then give one simple French phrase to say back."
-    ].join(" ");
+  if (step.situation === "course_complete") {
+    return "Bravo, tu as fini ! On continue à parler un peu — qu'est-ce que tu aimes faire ?";
   }
-  return null;
-}
 
-function describeLanguage(language) {
-  switch (language) {
-    case "fr":
-      return "French";
-    case "en":
-      return "English";
-    case "mixed":
-      return "a mix of French and English";
-    default:
-      return "an unclear language";
+  const f = step.frame;
+  if (signals.englishFallbackUrgency === "high") {
+    return `No problem. "${f.fr}" means "${f.en}". Try just saying: "${f.fr.replace(/ ?___/, "").trim()}"`;
   }
-}
 
-function formatList(label, items) {
-  if (!Array.isArray(items) || items.length === 0) return null;
-  return `${label}: ${items.slice(0, 6).join("; ")}.`;
+  // Only the elicit lines that are real French prompts (questions) are safe to
+  // speak; the rest are stage directions for the LLM, so fall back to "À toi !".
+  const cue = f.elicit && f.elicit.includes("?") ? f.elicit : "À toi !";
+
+  if (step.situation === "advanced") {
+    return `Super ! Maintenant: "${f.fr}" — ${f.en}. ${cue}`;
+  }
+  if (step.situation === "retry") {
+    return `Encore une fois: "${f.fr}" — "${f.en}". ${cue}`;
+  }
+  return `On dit: "${f.fr}" — that means "${f.en}". ${cue}`;
 }
 
 function mapRole(role) {

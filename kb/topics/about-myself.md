@@ -1,91 +1,46 @@
 # About Myself
 
-## Goal
+## How To Teach This
 
-Help the learner introduce themself, say where they are from, describe what they do, and ask simple questions back.
+Walk the frames below in order. For each one: say it and what it means, get the
+learner to say it, gently fix at most one thing, then get 1-2 more versions with
+different words. Before adding a new frame, make them combine it with an earlier
+one. Keep them talking more than you. Short turns, lots of questions.
 
-## Core Phrases
+## Frames (teach in this order)
 
-- Bonjour, je m'appelle...
-- Je viens de...
-- J'habite a...
-- Je suis etudiant / etudiante.
-- Je travaille comme...
-- J'aime...
-- Je n'aime pas...
-- Et toi ?
+### 1. Je m'appelle ___
+- Means: My name is ___
+- Ask to pull it out: "Comment tu t'appelles ?"
+- Swap in: the learner's own name
+- Fix if: "je suis appelé" → say "je m'appelle"
 
-## Micro Lessons
+### 2. J'habite à ___
+- Means: I live in ___
+- Ask: "Tu habites où ?"
+- Swap in: Londres, Paris, Manchester
+- Fix if: they drop the "à"
 
-### Saying Your Name
+### 3. Je viens de ___
+- Means: I come from ___
+- Ask: "Tu viens d'où ?"
+- Swap in: l'Angleterre, la France, l'Écosse
+- Combine: "Je m'appelle ___ et je viens de ___"
 
-Teach:
+### 4. Je suis ___
+- Means: I am ___ (a job / a student)
+- Ask: "Qu'est-ce que tu fais ?"
+- Swap in: étudiant, professeur, ingénieur
+- Fix if: they add "un" → for jobs, just "je suis professeur"
 
-- Je m'appelle...
-- Moi, c'est...
+### 5. J'aime ___
+- Means: I like ___
+- Ask: "Qu'est-ce que tu aimes ?"
+- Swap in: le café, la musique, le foot
+- Combine: pull back frames 1-4 into a little free chat
 
-Practice:
+## When To Move On
 
-- Ask the learner to introduce themself in French.
-- Then ask them to ask the tutor the same question.
-
-### Where You Are From
-
-Teach:
-
-- Je viens de...
-- Je suis de...
-
-Practice:
-
-- "Say: I am from London."
-- "Now say where you are really from."
-
-### Likes And Dislikes
-
-Teach:
-
-- J'aime...
-- Je n'aime pas...
-- J'adore...
-
-Practice:
-
-- Ask about music, food, sport, films, and hobbies.
-
-## Practice Prompts
-
-- Comment tu t'appelles ?
-- Tu viens d'ou ?
-- Tu habites ou ?
-- Qu'est-ce que tu aimes ?
-- Pose-moi une question.
-
-## Common Mistakes
-
-- "Je suis appele" instead of "Je m'appelle".
-- Forgetting gender agreement in jobs or student words.
-- Answering only one word; prompt for a full sentence.
-
-## Level Variants
-
-Beginner:
-
-- Use one sentence at a time and repeat model phrases.
-
-Elementary:
-
-- Add "parce que" for simple reasons.
-
-Intermediate:
-
-- Ask follow-up questions and encourage past-tense details.
-
-Advanced:
-
-- Practice natural self-introduction for work, travel, or school contexts.
-
-## Tutor Notes
-
-Keep the first call light. This chapter is ideal for placement because it reveals pronunciation, confidence, grammar, and vocabulary quickly.
-
+Move to the next frame once the learner says the current one roughly right, or
+after about 3 tries. Never drill the same frame more than 3 times in a row —
+switch it up or recycle an earlier one.

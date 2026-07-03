@@ -1,0 +1,69 @@
+{
+  "level": "A1",
+  "title": "Beginner Spoken French",
+  "howToTeach": "Teach the lessons in order. Within a lesson, teach one frame at a time: say it and what it means, get the learner to say it, fix at most one thing, then get another version with a different word. Before adding a new frame, make them combine it with an earlier one. Recycle frames from earlier lessons. Learner talks more than tutor. Short turns, lots of questions.",
+  "lessons": [
+    {
+      "id": 1,
+      "goal": "Say my name and ask someone theirs",
+      "frames": [
+        { "fr": "Je m'appelle ___", "en": "My name is ___", "elicit": "Comment tu t'appelles ?", "swaps": ["their own name"], "fix": "'je suis appelé' → 'je m'appelle'" },
+        { "fr": "Et toi ?", "en": "And you?", "elicit": "get them to ask it back to you", "swaps": [], "fix": "" }
+      ]
+    },
+    {
+      "id": 2,
+      "goal": "Say how I am and ask back",
+      "frames": [
+        { "fr": "Ça va", "en": "I'm good / doing okay", "elicit": "Ça va ?", "swaps": ["ça va bien", "ça va mal", "comme ci comme ça"], "fix": "" },
+        { "fr": "Et toi, ça va ?", "en": "And you, how are you?", "elicit": "get them to ask you", "swaps": [], "fix": "" }
+      ]
+    },
+    {
+      "id": 3,
+      "goal": "Say where I live and where I'm from",
+      "frames": [
+        { "fr": "J'habite à ___", "en": "I live in ___", "elicit": "Tu habites où ?", "swaps": ["Londres", "Paris", "Manchester"], "fix": "dropping the 'à'" },
+        { "fr": "Je viens de ___", "en": "I come from ___", "elicit": "Tu viens d'où ?", "swaps": ["l'Angleterre", "l'Écosse", "l'Irlande"], "fix": "combine: 'Je m'appelle ___ et je viens de ___'" }
+      ]
+    },
+    {
+      "id": 4,
+      "goal": "Say what I do",
+      "frames": [
+        { "fr": "Je suis ___", "en": "I am ___ (job/student)", "elicit": "Qu'est-ce que tu fais ?", "swaps": ["étudiant", "professeur", "ingénieur"], "fix": "no 'un' for jobs: 'je suis professeur'" }
+      ]
+    },
+    {
+      "id": 5,
+      "goal": "Say what I like and don't like",
+      "frames": [
+        { "fr": "J'aime ___", "en": "I like ___", "elicit": "Qu'est-ce que tu aimes ?", "swaps": ["le café", "la musique", "le foot"], "fix": "keep the article: 'j'aime le café'" },
+        { "fr": "Je n'aime pas ___", "en": "I don't like ___", "elicit": "Et qu'est-ce que tu n'aimes pas ?", "swaps": ["le thé", "la pluie"], "fix": "" }
+      ]
+    },
+    {
+      "id": 6,
+      "goal": "Order something politely",
+      "frames": [
+        { "fr": "Je voudrais ___", "en": "I would like ___", "elicit": "Tu es au café. Qu'est-ce que tu voudrais ?", "swaps": ["un café", "une eau", "l'addition"], "fix": "'je veux' → softer 'je voudrais'" },
+        { "fr": "___, s'il vous plaît", "en": "___, please", "elicit": "add it to your order", "swaps": [], "fix": "" }
+      ]
+    },
+    {
+      "id": 7,
+      "goal": "Ask where something is",
+      "frames": [
+        { "fr": "Où est ___ ?", "en": "Where is ___?", "elicit": "Tu cherches la gare. Demande.", "swaps": ["la gare", "l'hôtel", "les toilettes"], "fix": "" }
+      ]
+    },
+    {
+      "id": 8,
+      "goal": "Get help when I'm stuck",
+      "frames": [
+        { "fr": "Je ne comprends pas", "en": "I don't understand", "elicit": "teach as a rescue phrase, have them say it", "swaps": [], "fix": "" },
+        { "fr": "Pouvez-vous répéter ?", "en": "Can you repeat?", "elicit": "have them ask you to repeat", "swaps": [], "fix": "" }
+      ]
+    }
+  ]
+}

@@ -1,17 +1,17 @@
-import { loadCurriculum } from "../curriculum/loadCurriculum.js";
+import { loadCourse } from "../curriculum/loadCourse.js";
 import { planTutorTurn } from "../tutor/responsePlanner.js";
 
-const input = process.argv.slice(2).join(" ").trim()
-  || "How do I say I am from London?";
+// Simulate a short call: each arg is one learner turn, walked through the course.
+// Usage: npm run demo -- "bonjour" "je m'appelle Marie" "j'habite à Londres"
+const turns = process.argv.slice(2).filter(Boolean);
+const inputs = turns.length ? turns : ["bonjour", "je m'appelle Marie", "i don't understand"];
 
-const curriculum = await loadCurriculum();
-const turn = await planTutorTurn({
-  input,
-  curriculum,
-  state: {
-    learnerLevel: "beginner"
-  }
-});
+const course = await loadCourse();
+let state = { learnerLevel: "beginner" };
 
-console.log(JSON.stringify(turn, null, 2));
-
+for (const input of inputs) {
+  const turn = await planTutorTurn({ input, course, state });
+  console.log(`\n🗣  ${input}`);
+  console.log(`🎓 [${turn.situation}] ${turn.response}`);
+  state = turn.nextState;
+}

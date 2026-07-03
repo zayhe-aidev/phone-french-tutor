@@ -1,10 +1,10 @@
 import http from "node:http";
-import { loadCurriculum } from "../curriculum/loadCurriculum.js";
+import { loadCourse } from "../curriculum/loadCourse.js";
 import { attachRetellWebSocket } from "../retell/retellWebSocket.js";
 import { planTutorTurn } from "../tutor/responsePlanner.js";
 
 const port = Number(process.env.PORT ?? 3000);
-const curriculum = await loadCurriculum();
+const course = await loadCourse();
 
 const server = http.createServer(async (request, response) => {
   try {
@@ -12,13 +12,14 @@ const server = http.createServer(async (request, response) => {
       return sendJson(response, 200, { ok: true });
     }
 
-    if (request.method === "GET" && request.url === "/chapters") {
+    if (request.method === "GET" && request.url === "/course") {
       return sendJson(response, 200, {
-        chapters: curriculum.chapters.map(({ id, kind, title, relativePath }) => ({
+        level: course.level,
+        title: course.title,
+        lessons: course.lessons.map(({ id, goal, frames }) => ({
           id,
-          kind,
-          title,
-          relativePath
+          goal,
+          frames: frames.map((f) => f.fr)
         }))
       });
     }
@@ -33,7 +34,7 @@ const server = http.createServer(async (request, response) => {
 
       return sendJson(response, 200, await planTutorTurn({
         input,
-        curriculum,
+        course,
         state: body.state ?? {},
         history: Array.isArray(body.history) ? body.history : []
       }));
@@ -48,7 +49,7 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-attachRetellWebSocket(server, { curriculum });
+attachRetellWebSocket(server, { course });
 
 server.listen(port, () => {
   console.log(`Tutor backend listening on http://localhost:${port}`);
