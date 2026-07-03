@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "demo": "node src/cli/demo.js",
+    "start": "node src/server/httpServer.js",
     "server": "node src/server/httpServer.js",
     "test": "node --test --test-isolation=none"
   },
